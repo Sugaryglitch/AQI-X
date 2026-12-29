@@ -200,13 +200,17 @@ The LSTM performed better on validation, but its test performance was weaker. Th
 
 ### Evaluation Plots
 
-The repository includes the following visualizations generated during test-set evaluation:
+**Full Test Predictions**
 
-- [Full test predictions](plots/test_predictions_full.png)
-- [Zoomed test predictions](plots/test_predictions_zoomed.png)
-- [Test residual distribution](plots/test_residual_distribution.png)
+![Full test predictions](plots/test_predictions_full.png)
 
-These plots provide a closer look at actual versus predicted concentrations and the distribution of model prediction errors.
+**Zoomed Test Predictions**
+
+![Zoomed test predictions](plots/test_predictions_zoomed.png)
+
+**Test Residual Distribution**
+
+![Test residual distribution](plots/test_residual_distribution.png)
 
 ## Live Inference and Data Pipeline
 

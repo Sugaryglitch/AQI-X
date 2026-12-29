@@ -36,7 +36,7 @@ jobs:
           OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
           PYTHONFAULTHANDLER: "1"
         run: |
-          python -u -X faulthandler src/openaq.py
+            python -u -X faulthandler src/openaq.py --ingest-only
 
       - name: Commit updated raw data
         run: |

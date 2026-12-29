@@ -2,7 +2,8 @@
 
 Run from the project root (needs the OPENAQ_API_KEY environment variable):
     python src/openaq.py
-    python src/openaq.py --saved    (re-use the saved response, no key)
+    python src/openaq.py --saved       (re-use the saved response, no key)
+    python src/openaq.py --ingest-only (skip the forecast diagnostic)
 """
 
 import json
@@ -167,10 +168,13 @@ def main():
     report(data)
     compare_with_xkdr(data)
 
-    last = latest_valid_window(data)
-    print("\nNewest complete input window ends:", last)
-    if last is not None:
-        print("It could forecast:", last + pd.Timedelta(hours=1))
+    if "--ingest-only" not in sys.argv:
+        last = latest_valid_window(data)
+        print("\nNewest complete input window ends:", last)
+        if last is not None:
+            print("It could forecast:", last + pd.Timedelta(hours=1))
+    else:
+        print("\nForecast-window diagnostic skipped (--ingest-only).")
 
 
 if __name__ == "__main__":

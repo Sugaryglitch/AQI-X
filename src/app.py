@@ -1,5 +1,6 @@
 """AQI-X dashboard.  Run from the project root:  streamlit run src/app.py"""
 
+import json
 import os
 import subprocess
 import sys
@@ -9,9 +10,9 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from database import DB_PATH, ROOT, create_table, get_observations
+from database import DB_PATH, ROOT, create_table, get_observations, upsert_observations
 from forecast import IST, latest_forecast
-from openaq import RAW_PATH
+from openaq import RAW_PATH, parse
 
 UNITS = {"PM2.5": "µg/m³", "PM10": "µg/m³", "AT": "°C", "RH": "%", "WS": "m/s", "WD": "°"}
 NAMES = {"PM2.5": "PM2.5", "PM10": "PM10", "AT": "Temperature",
@@ -41,6 +42,14 @@ def reading(name, value):
         return f"{value:.0f}° ({points[int((value + 22.5) // 45) % 8]})"
     digits = 0 if name in ("PM10", "RH") else 1
     return f"{value:.{digits}f} {UNITS[name]}"
+
+
+@st.cache_resource
+def sync_database(raw_modified):
+    """Build or update the database from the saved response (needed online)."""
+    create_table()
+    raw = json.loads(RAW_PATH.read_text(encoding="utf-8"))
+    upsert_observations(parse(raw), source="openaq")
 
 
 @st.cache_data
@@ -73,16 +82,19 @@ def refresh():
 title, button = st.columns([4, 1])
 title.title("AQI-X")
 title.caption("Patia, Bhubaneswar · Source: OpenAQ · All times IST")
-if button.button("↻ Refresh data", width="stretch"):
+can_refresh = bool(os.environ.get("OPENAQ_API_KEY"))  # only where a key is set
+if can_refresh and button.button("↻ Refresh data", width="stretch"):
     refresh()
-if RAW_PATH.exists():
+if can_refresh and RAW_PATH.exists():
     fetched = datetime.fromtimestamp(RAW_PATH.stat().st_mtime, IST)
     button.caption(f"Last fetch: {fetched:%d %b %Y, %H:%M}")
 
 create_table()
+if RAW_PATH.exists():
+    sync_database(RAW_PATH.stat().st_mtime)
 data, result = load(DB_PATH.stat().st_mtime)
 if data.empty:
-    st.info("No OpenAQ data yet. Press Refresh data.")
+    st.info("No OpenAQ data yet.")
     st.stop()
 
 now = pd.Timestamp(datetime.now(IST).replace(tzinfo=None))

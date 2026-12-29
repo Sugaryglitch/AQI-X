@@ -1,5 +1,8 @@
 """AQI-X dashboard.  Run from the project root:  streamlit run src/app.py"""
 
+import faulthandler
+faulthandler.enable()
+
 import json
 import os
 import subprocess
